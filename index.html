@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your turn</title>
+<!-- Link previews. og:url and a canonical link are left out: an app that opens those loses the part after the #. -->
+<meta property="og:title" content="Your turn">
+<meta property="og:image" content="https://hatchetlabs.github.io/your-turn/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root { color-scheme: light; background: #f2be47; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { color-scheme: dark; background: #1b1720; } }
+:root[data-theme=dark] { color-scheme: dark; background: #1b1720; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+canvas { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; outline: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+nav a, input, button { position: fixed; left: 0; top: 0; box-sizing: border-box; }
+nav a { border-radius: 10px; pointer-events: none; }
+form ol { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+input, button { border: 0; margin: 0; padding: 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; -webkit-appearance: none; appearance: none; }
+input { background: none; color: #17151c; outline: none; font-weight: 500; }
+input::placeholder { color: transparent; }
+button { background: #17151c00; color: #fffdf800; border-radius: 3px; font-weight: 700; line-height: 1.35; cursor: pointer; touch-action: manipulation; transition: background .4s, color .4s; }
+.back button { background: #17151c; color: #fffdf8; }
+dialog { position: fixed; inset: 0; box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; margin: 0; padding: 0 max(20px, 50% - 33ch); overflow-y: auto; overscroll-behavior: contain; color-scheme: light; background: #f8f5ef; color: #17151c; font: 500 16px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+article { outline: none; }
+header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; height: 56px; background: #f8f5ef; }
+header button { position: static; height: 44px; margin-left: -14px; padding: 0 14px; color: inherit; font-size: 24px; }
+article a { color: #143f8c; }
+article p { margin: 0; overflow-wrap: break-word; }
+sup { line-height: 0; font-size: 12px; }
+sup a { padding: 10px 4px; }
+article h2 { margin: 88px 0 0; border-top: 1px solid rgba(23,21,28,.3); padding-top: 32px; font-size: 20px; line-height: 1.3; }
+section { margin-top: 48px; scroll-margin-top: 64px; }
+section p { white-space: pre-wrap; }
+h3 { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: rgba(23,21,28,.64); }
+h3 a { padding: 12px; text-decoration: none; }
+/* The source material fades into the page, and the arrow goes with it. A quote reached by its number lies above the fade. */
+article { padding-bottom: calc(20vh + 56px); }
+article > div { position: relative; margin-bottom: calc(-20vh - 56px); }
+article > div::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#f8f5ef00, #f8f5efbf calc(100% - 56em), #f8f5ef calc(100% - 8em)); pointer-events: none; }
+.lifted { position: relative; z-index: 1; }
+footer { display: flex; height: 60%; padding-bottom: 20vh; }
+footer button { position: static; margin: auto; padding: 12px; color: inherit; font-size: 20px; text-decoration: underline 1px; text-underline-offset: .27em; }
+[hidden] { display: none; }
+a:focus-visible, button:focus-visible { outline: 3px solid #2f7be0; outline-offset: 3px; }
+header button:focus-visible { outline-offset: -8px; }
+</style>
+</head>
+<body>
+<canvas tabindex="0" role="img" aria-label="A folded card. A needle, a plug and a vine hang from it."></canvas>
+<nav></nav>
+
+<!-- All visible text. Items 1 and 2: back of the card. Item 3, the form and the button after it: next card. That button opens the dialog, the two buttons in it close it. -->
+<form hidden novalidate>
+  <ol>
+    <li>Pick one or more projects from below.</li>
+    <li>Make something with them.</li>
+    <li>Link it.</li>
+  </ol>
+  <input type="url" inputmode="url" aria-label="Your project" placeholder="your project here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+  <button data-again="Send it again." data-copied="Copied. Now paste it." data-copy="Copy this link." data-empty="Link your project first." data-wrong="That is not a link.">Send it to the next collaborator.</button>
+</form>
+<button hidden>I don't get it.</button>
+
+<dialog aria-label="I don't get it.">
+  <article tabindex="-1">
+    <header><button aria-label="Back to the card">←</button></header>
+    <p>Your turn is a loose collaboration between people who make things<sup><a href="#q1">1</a> <a href="#q10">10</a></sup>. It is inspired by Exquisite Corpse, a game where each person continues a folded drawing from the few visible lines, with parts of telephone, a relay race and a chain letter<sup><a href="#q1">1</a> <a href="#q13">13</a></sup>. Here the drawing is replaced by projects. Someone made something, put it on the card and sent the card to you<sup><a href="#q2">2</a> <a href="#q14">14</a></sup>. Pick one or more projects from the card, make something with them, link it and send the card to the next collaborator<sup><a href="#q16">16</a></sup>. What you make can be a repository, a finished artifact or something else<sup><a href="#q17">17</a></sup>. How you combine the projects is up to you<sup><a href="#q15">15</a></sup>. There are no real rules, except that you continue from there<sup><a href="#q1">1</a></sup>. Earlier turns are folded by default. Unfolding them is allowed, but it is technically cheating<sup><a href="#q5">5</a></sup>. The chain is longer after every turn, and no one knows yet how to see all of it, or when it is done<sup><a href="#q12">12</a></sup>.</p>
+    <div>
+    <h2>Source material</h2>
+    <section id="q1"><h3>1 · Dec 27, 5:31 PM <a href="#" aria-label="Back up">↑</a></h3><p>Okay, I just checked the settings and it's not shared right now. There's quite a few settings there. Anyway, here's what I'd like to do. I'm going to start fresh. Quick idea. The other day I was thinking it'd be fun to collaborate with some friends doing some sort of handoff of projects. A very loose collaboration idea. And one way to visualize it is that drawing game, Exquisite Corpse. Another way to do it or think of it is as the game of telephone. It's a little different with that one because telephone, the intent is to keep it the same. Another would be a relay race or a handoff where you literally build something. It's maybe in its own Git repository and it can be a complete something with a clear interface or whatever. And then the next person sees that, and there are no real rules, just that they have to continue from there. So they will maybe use your new project, your library, sort of like the Exquisite Corpse idea. They will continue the quote-unquote drawing, period. So I was wondering, or thinking, maybe there's a way to frame this with an artifact. Now, I don't want a lot of your words in this. This needs to just be a visual artifact. In fact, the fewer words, the better, because a lot of people don't like hearing the AI dialect. But it's all about what's created. People definitely like that. So, how about that? Is that enough to start? Or do you have any questions on the intent of what we're doing right now?</p></section>
+    <section id="q2"><h3>2 · Dec 27, 5:33 PM <a href="#" aria-label="Back up">↑</a></h3><p>Well, I would like this to serve as kind of a invitation card. But more than just a card, it is the start of this collaboration period. So they would open the card. Sorry about that. I have this grammar habit I'm going to have to remember to forget. Anyway. Someone would open this invitation of sorts, and they would see the idea, and then just the interface, I suppose, or whatever is in those lines. Those lines are kind of like the input of a function or of a something. And or is it more those lines are the output of the thing I made or the previous person made?</p></section>
+    <section id="q3"><h3>3 · Dec 27, 5:34 PM <a href="#" aria-label="Back up">↑</a></h3><p>I don't know. It sounds like that might be defined by the next collaborator as well.</p></section>
+    <section id="q4"><h3>4 · Dec 27, 5:34 PM <a href="#" aria-label="Back up">↑</a></h3><p>Wait, that's not what I meant.</p></section>
+    <section id="q5"><h3>5 · Dec 27, 5:35 PM <a href="#" aria-label="Back up">↑</a></h3><p>I meant whenever someone is done with whatever they are doing, they get to choose what part of the thing they are making the interface for the next thing they are handing off. Their outputs or their inputs and outputs. Now, the part about anyone being able to unfold the paper, of course, we should leave that open, but I think it should be folded by default because that is technically cheating.</p></section>
+    <section id="q6"><h3>6 · Dec 27, 5:36 PM <a href="#" aria-label="Back up">↑</a></h3><p>Sounds good. And that would mean a model, though, that's using the things probably shouldn't cheat. But that's getting into the technical details, which is probably out of scope of this fun invitation.</p></section>
+    <section id="q7"><h3>7 · Dec 27, 6:11 PM <a href="#" aria-label="Back up">↑</a></h3><p>Now the next part, what do we do with it? How is it an actual invite? I like that this is a interactive card and that it's also initially a passive experience. I don't want you to change it in the card, but I pictured the folded paper being in 2 dimensions, not just downward. I think this is good here, but an actual exquisite corpse piece of artwork creates a large rectangular finished piece of artwork, where this is linear. Anyway, it's great though, and I think it works as a good simplification of that concept to help show each turn clearly. And then the actual game mechanics or whatever it is when people are collaborating, they can go in different directions. Although now that I think about it, telephone is kind of linear, goes in a circle. This is sort of linear. That is a good overlap of the 2 ideas. Anyway, yeah, what's the next step would be, I'll let you say a couple thoughts. But yes, I think connecting to a repo, and then I'm not sure the best sort of mechanism to show this. This could be in a public repo where you share the invite, but then there also needs to be a way to make it easier or easy for the person who has a turn to pass this on to the next person.</p></section>
+    <section id="q8"><h3>8 · Dec 27, 6:13 PM <a href="#" aria-label="Back up">↑</a></h3><p>I actually have two different groups of friends I want to try this with. One is just one other person, and we would go back and forth. And another is a group of 3. And I almost told the group of 3 this idea, but I was like, no, I need to just start it instead of talking about starting it. Because then people will just go, oh yeah, that's a good idea, let's try that. So this is the active start of collaboration.</p></section>
+    <section id="q9"><h3>9 · Dec 27, 6:14 PM <a href="#" aria-label="Back up">↑</a></h3><p>Are you talking right here in this interactive card? What I did was grabbed and pulled them down and then squiggled them and drew a little with each of them. But then I was just left thinking, comma, now what?</p></section>
+    <section id="q10"><h3>10 · Dec 27, 6:18 PM <a href="#" aria-label="Back up">↑</a></h3><p>I noticed when you tap on the ends of each of those, like the needle, it'll reset to where it was. Interesting. I expected maybe tapping on the page or on those things would do something else. Maybe if there was a repository tied to one of the strings, then that link would show up or they could go there. This is definitely for other developers. But now that I think about it, maybe it could be a way for people to vibe code their next idea, and then they stay all within the artifact world. You know what? That is not what I was going for at all. This just seems like an Anthropic promotional gimmick now, and that is not what I'm up to. This was supposed to be a fun card that is not an artifact. Once we're done, we're only making an artifact just to make it, but it needs to be a standalone thing that someone receives that they can then continue. What do you propose we here?</p></section>
+    <section id="q11"><h3>11 · Dec 27, 6:20 PM <a href="#" aria-label="Back up">↑</a></h3><p>I'll be the first recipient, and I'll try to use it with an actual repository that I tie it to.</p></section>
+    <section id="q12"><h3>12 · Dec 27, 6:54 PM <a href="#" aria-label="Back up">↑</a></h3><p>You don't need to change the plan right now, but I just thought of another thing that might come up later. How do we know what this chain and mosaic are when several people send this off further and further? Is there any visible link to how they all fit together? Like, how can we see the mosaic? And then how do we know when it's done? I don't need those two to be answered, but they are curiosities that may come up.</p></section>
+    <section id="q13"><h3>13 · Dec 27, 7:54 PM <a href="#" aria-label="Back up">↑</a></h3><p>Okay, I clicked the 2 links, and I like that you can still drag the one with the repository as well. […] But the general idea that there's only 2 links on the page is good. All the wording, the how-to manual is a bit much, but I can do a pass later to worry about that. And the part of only picking 3 and 3 only, that sounds weird. What happens when the next person picks something and then the third person? Are there 3 repositories tied to each of those? And then when do you let one go and when do you add one? I guess the handoff in the interface is not clear how that works. And the other point, all that talking in the […] repo, and it makes it sound like a lot of work to add a new project to this project. I think there should be more of a 1, 2, 3 kind of thing, and just do this, this, and this, and send it on. You know, like we got to spell out like, given this one thing is done, […] do something with it. Commit it, whatever, and then share this thing with someone else. So it has more of this chain letter feeling, a little more obvious.</p></section>
+    <section id="q14"><h3>14 · Dec 27, 7:58 PM <a href="#" aria-label="Back up">↑</a></h3><p>That could work, if I understand you correctly. I was also thinking the way we can swipe up and down, it would be nice to swipe up at the very end and have the card closed, and then you see the back of the card, and maybe that could give the directions that are currently living in the GitHub […] repo. And then that would also show the thing that is dangling for them to do. But really, I think this should start with one thing. Like, I'm going to include one repo in the first gift or invitation, and then there will be 2 more. And really, that means people can use more than one thing. And then at some point, though, all 3 will be taken. And I would say the last one used, or the one used the longest time ago, should go, so that there's always 3 available to choose from.</p></section>
+    <section id="q15"><h3>15 · Dec 27, 9:37 PM <a href="#" aria-label="Back up">↑</a></h3><p>That's pretty cool. Period. I have some feedback though before we move forward. Period. Number one, the folded card is actually strange. Period. Cards are not that flexible, so that makes it look like it's a piece of paper. And normally up up above, you've been folding the pages. So I pictured the whole thing folding. And then once it folds, that speed is too fast. We should watch it fold up. This just goes so fast you almost don't notice it. And then once it's flipped over, I don't understand why there's a new card. It sort of makes sense that we are connecting this new card to the old card, but if that's the case, then the size of the new sheet should be the same as the above card. And also, how do we know people are going to go make something and come back to this to then send it? Seems like it's not really clear that you have to make the things do stuff with each other. Like, the assumption I would have is someone is going to use the […] utility to build something else. But I guess that part we can leave open to interpretation. The last feedback I have is on the back page. The verbiage is interesting. : take one or more what? 2, I like that. Make something with it and commit it. But commit it where? Commit it to our repo or to theirs? Both? And then 3, put yours on and send it on. What does put yours on mean? And send it on to whom? I guess that part is left out, as you said.</p></section>
+    <section id="q16"><h3>16 · Dec 27, 9:45 PM <a href="#" aria-label="Back up">↑</a></h3><p>1 pick a project or a few
+2 make something with them
+3 link it here
+4 send the card to a friend.</p></section>
+    <section id="q17"><h3>17 · Dec 27, 11:12 PM <a href="#" aria-label="Back up">↑</a></h3><p>I like a lot of the improvements. Splitting the four choices into two makes it seem a lot simpler so that was cool. I like the card connecting showing up as well.
+
+it says pick a project or a few, but it only allows you to select two if all three were full of repositories to choose from would you be able to pick three here? 
+also with exquisite corpse, you actually have to use all the lines you're given. Maybe that's not a hard rule, but it certainly implied.
+
+Again the usability part is a little strange to me in that you receive this and there's this assumption that you went away you built something based on these two things or three things and you came back linking yours. 
+
+The part that says  "your repo here" should say "your project here "I don't want to make a hard rule that people need to use a repository. The link could be there finished artifact or something else.
+
+I like the page flipping around behavior and how the cables go back to where they were. But I have some usability feedback on the stiff folding page. I think it's moving too much and drawing too much attention. It also moves and the cables do not move so the illusion is shattered that they are on the page.
+
+If we can get the page and the flipping behavior nailed they think we have this user experience portion done and I could try it for real.</p></section>
+    <section id="q18"><h3>18 · Dec 27, 11:18 PM <a href="#" aria-label="Back up">↑</a></h3><p>use the one public repo called backmatter.</p></section>
+    <section id="q19"><h3>19 · Dec 28, 1:51 AM <a href="#" aria-label="Back up">↑</a></h3><p>I think it's pretty much done. I like the flipping and the feel. There's a couple mechanics, but I feel like I'm starting to split hairs. So that's a good place to be. The initial folding goes at a nice pace and then it skips or kind of quickly zooms past the other folds. Maybe it all being continuous would be nice. And then once we're looking at the cards, step 3 says link it here, and then it says your project here, period. The word here is pretty present, period. Overly present, I should say. How about step 3 says link it, and then in the other thing, it just says your project here for the placeholder. And then I think I'm ready to try it. For real, what would sending a card do? How does that part work?</p></section>
+    </div>
+  </article>
+  <footer><button>I get it.</button></footer>
+</dialog>
+
+<script src="kit.js"></script>
+<script src="drawings/ink.js"></script>
+<script src="drawings/blueprint.js"></script>
+<script src="drawings/cut-paper.js"></script>
+<script src="drawings/crayon.js"></script>
+<script src="strands.js"></script>
+<script src="chain.js"></script>
+<script src="fold.js"></script>
+</body>
+</html>
